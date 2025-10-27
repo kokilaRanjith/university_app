@@ -1,0 +1,298 @@
+================================================================================
+HOSTELEASEAPP v2.0 - DEPLOYMENT CHECKLIST
+================================================================================
+
+Complete this checklist before deploying to production!
+
+================================================================================
+STEP 1: RUN CLEANUP SCRIPT
+================================================================================
+
+[ ] Run: powershell -ExecutionPolicy Bypass -File cleanup-production.ps1
+[ ] Verify all MD files are removed
+[ ] Verify ai-service folder is removed
+[ ] Verify test files are removed
+[ ] Review PRODUCTION_INFO.txt for cleanup summary
+
+================================================================================
+STEP 2: ENVIRONMENT VARIABLES
+================================================================================
+
+BACKEND (.env):
+--------------
+[ ] Set NODE_ENV=production
+[ ] Set strong JWT_SECRET (random 64+ character string)
+[ ] Set MONGO_URI to production database
+[ ] Set GEMINI_API_KEY
+[ ] Set CORS_ORIGIN to your domain
+[ ] Remove any localhost references
+[ ] Set secure rate limiting values
+
+FRONTEND (.env or build environment):
+--------------------------------------
+[ ] Set REACT_APP_API_URL to production backend URL
+[ ] Set REACT_APP_SOCKET_URL to production backend URL
+[ ] Remove any localhost references
+
+================================================================================
+STEP 3: SECURITY HARDENING
+================================================================================
+
+[ ] Change default admin password (admin123@gmail.com)
+[ ] Generate new JWT_SECRET
+[ ] Enable HTTPS/SSL for both frontend and backend
+[ ] Configure CORS for specific domain only (no wildcards)
+[ ] Review all API endpoints for authentication
+[ ] Set up rate limiting (already configured)
+[ ] Enable MongoDB authentication
+[ ] Review file upload restrictions
+[ ] Set secure session timeouts
+
+================================================================================
+STEP 4: DATABASE SETUP
+================================================================================
+
+[ ] Create production MongoDB database
+[ ] Set up MongoDB Atlas or install MongoDB server
+[ ] Configure database backups (automated)
+[ ] Create database indexes for performance
+[ ] Test database connection
+[ ] Run seed scripts:
+    [ ] npm run seed:products
+    [ ] npm run seed:menu
+    [ ] npm run verify:admin
+
+================================================================================
+STEP 5: BACKEND DEPLOYMENT
+================================================================================
+
+[ ] Install Node.js v16+ on server
+[ ] Copy backend folder to server
+[ ] Run: npm ci --only=production
+[ ] Set up .env file with production values
+[ ] Test backend: npm start
+[ ] Configure process manager (PM2 recommended):
+    [ ] npm install -g pm2
+    [ ] pm2 start server.js --name hosteleaseapp
+    [ ] pm2 startup
+    [ ] pm2 save
+[ ] Configure firewall (allow port 5000 or custom port)
+[ ] Set up backend monitoring
+[ ] Configure error logging
+
+================================================================================
+STEP 6: FRONTEND DEPLOYMENT
+================================================================================
+
+OPTION A: Static File Hosting (Recommended)
+-------------------------------------------
+[ ] Run: npm ci --only=production
+[ ] Build: npm run build
+[ ] Deploy build/ folder to:
+    [ ] Nginx/Apache server, OR
+    [ ] Netlify/Vercel, OR
+    [ ] AWS S3 + CloudFront, OR
+    [ ] Azure Static Web Apps
+[ ] Configure environment variables on hosting platform
+[ ] Set up custom domain
+[ ] Enable HTTPS/SSL
+[ ] Configure caching headers
+
+OPTION B: Docker Deployment
+----------------------------
+[ ] Build Docker image: docker build -t hosteleaseapp-frontend .
+[ ] Run container: docker run -p 80:80 hosteleaseapp-frontend
+[ ] Configure reverse proxy (nginx)
+[ ] Set up HTTPS/SSL
+
+================================================================================
+STEP 7: REVERSE PROXY SETUP (Recommended)
+================================================================================
+
+[ ] Install nginx or Apache
+[ ] Configure reverse proxy for backend API
+[ ] Configure SSL certificates (Let's Encrypt)
+[ ] Set up domain routing
+[ ] Configure WebSocket proxy for Socket.IO
+[ ] Test all routes
+[ ] Set up automatic SSL renewal
+
+Sample nginx config in PRODUCTION_README.txt
+
+================================================================================
+STEP 8: TESTING
+================================================================================
+
+[ ] Test admin login (admin123@gmail.com)
+[ ] Test student registration
+[ ] Test all student features:
+    [ ] Attendance marking
+    [ ] Meal feedback
+    [ ] Leave requests
+    [ ] Shop browsing
+    [ ] Cart and orders
+    [ ] Wallet operations
+    [ ] Food menu viewing
+[ ] Test all admin features:
+    [ ] Dashboard analytics
+    [ ] Student management
+    [ ] Approval workflows
+    [ ] Food wastage monitoring
+    [ ] AI predictions
+    [ ] Excel exports
+[ ] Test real-time features (Socket.IO chat)
+[ ] Test on mobile devices
+[ ] Test different browsers
+[ ] Load testing (optional but recommended)
+
+================================================================================
+STEP 9: MONITORING & LOGGING
+================================================================================
+
+[ ] Set up error monitoring (Sentry, LogRocket, etc.)
+[ ] Configure application logging
+[ ] Set up uptime monitoring
+[ ] Configure health check endpoints
+[ ] Set up performance monitoring
+[ ] Configure database monitoring
+[ ] Set up alerting for critical errors
+[ ] Monitor API response times
+[ ] Track user analytics (optional)
+
+================================================================================
+STEP 10: BACKUP & DISASTER RECOVERY
+================================================================================
+
+[ ] Configure automated database backups
+[ ] Test database restore procedure
+[ ] Backup .env files securely (password manager/vault)
+[ ] Document recovery procedures
+[ ] Set up off-site backups
+[ ] Configure backup retention policy
+[ ] Test full system recovery
+
+================================================================================
+STEP 11: DOCUMENTATION
+================================================================================
+
+[ ] Document production URLs
+[ ] Document admin credentials (securely)
+[ ] Create runbook for common operations
+[ ] Document troubleshooting procedures
+[ ] Create user guides
+[ ] Document API endpoints
+[ ] Document deployment procedures
+
+================================================================================
+STEP 12: PERFORMANCE OPTIMIZATION
+================================================================================
+
+[ ] Enable gzip compression
+[ ] Configure CDN for static assets
+[ ] Optimize images
+[ ] Minimize JavaScript/CSS
+[ ] Configure caching strategy
+[ ] Set up database indexing
+[ ] Review and optimize slow queries
+[ ] Configure connection pooling
+
+================================================================================
+STEP 13: FINAL CHECKS
+================================================================================
+
+[ ] All environment variables set correctly
+[ ] Admin password changed
+[ ] HTTPS enabled on both frontend and backend
+[ ] CORS configured for production domain only
+[ ] Database backups configured
+[ ] Error monitoring active
+[ ] Logging configured
+[ ] PM2 or process manager running
+[ ] nginx/reverse proxy configured
+[ ] Firewall rules set
+[ ] DNS records configured
+[ ] SSL certificates valid
+[ ] All tests passing
+[ ] Load testing completed (optional)
+[ ] Team trained on system
+[ ] Support procedures documented
+
+================================================================================
+POST-DEPLOYMENT
+================================================================================
+
+[ ] Monitor error logs for 24 hours
+[ ] Monitor performance metrics
+[ ] Check database connections
+[ ] Verify automated backups running
+[ ] Test all critical workflows
+[ ] Gather initial user feedback
+[ ] Monitor server resources (CPU, RAM, disk)
+[ ] Check SSL certificate expiry dates
+[ ] Schedule regular maintenance windows
+
+================================================================================
+MAINTENANCE SCHEDULE
+================================================================================
+
+DAILY:
+------
+[ ] Check error logs
+[ ] Monitor uptime
+[ ] Review performance metrics
+
+WEEKLY:
+-------
+[ ] Review database backup logs
+[ ] Check disk space usage
+[ ] Review security logs
+[ ] Update any security patches
+
+MONTHLY:
+--------
+[ ] Update dependencies (test in dev first)
+[ ] Review and rotate secrets
+[ ] Database performance review
+[ ] Security audit
+[ ] Backup test restore
+
+QUARTERLY:
+----------
+[ ] Full security audit
+[ ] Performance optimization review
+[ ] Disaster recovery drill
+[ ] Review and update documentation
+
+================================================================================
+SUPPORT CONTACTS
+================================================================================
+
+Technical Issues:
+- Check ERROR_SOLUTIONS.txt
+- Review application logs
+- Check database connections
+
+Emergency Procedures:
+1. Check system health
+2. Review recent changes
+3. Check error logs
+4. Restore from backup if needed
+5. Contact development team
+
+================================================================================
+DEPLOYMENT COMPLETE!
+================================================================================
+
+Date deployed: _______________
+Deployed by: _________________
+Production URL: ______________
+Backend URL: _________________
+Database: ____________________
+SSL Valid Until: _____________
+
+Notes:
+_____________________________________________________________________
+_____________________________________________________________________
+_____________________________________________________________________
+
+================================================================================
